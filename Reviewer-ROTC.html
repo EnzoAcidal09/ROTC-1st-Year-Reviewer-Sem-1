@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NSTP / ROTC — Full Detailed Reviewer</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f7fafc;
+    --card:#ffffff;
+    --muted:#556072;
+    --accent:#0b6;
+    --accent-dark:#064e3b;
+    --glass: rgba(255,255,255,0.7);
+    --maxw:1100px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:Inter,system-ui,Segoe UI,Roboto,-apple-system,Arial;
+    background:linear-gradient(180deg,#eef6f2,#f7fafc);
+    color:#072029;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+  header{
+    background:linear-gradient(90deg,var(--accent-dark),var(--accent));
+    color:#fff;
+    padding:18px 22px;
+    box-shadow:0 6px 20px rgba(6,8,23,.08);
+    position:sticky; top:0; z-index:40;
+  }
+  .wrap{max-width:var(--maxw);margin:22px auto;padding:0 16px}
+  h1{margin:0;font-weight:700;font-size:20px}
+  .intro{margin-top:8px;color:rgba(255,255,255,0.92);font-weight:500}
+  main{display:flex;gap:18px;align-items:flex-start;margin-top:18px}
+  nav{
+    width:300px; max-width:28%;
+    position:sticky; top:86px; align-self:flex-start;
+  }
+  .card{background:var(--card);border-radius:12px;padding:14px;border:1px solid rgba(6,8,23,.04);box-shadow:0 8px 30px rgba(6,8,23,.06)}
+  .lesson-list{display:flex;flex-direction:column;gap:8px}
+  .lesson-btn{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border:1px solid #e9f3ef;background:linear-gradient(180deg,#fff,#fbfffb);cursor:pointer}
+  .lesson-btn:hover{box-shadow:0 6px 18px rgba(3,145,94,.06)}
+  .lesson-btn .num{width:34px;height:34px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .search{display:flex;gap:8px;margin-bottom:12px}
+  .search input{flex:1;padding:10px;border-radius:10px;border:1px solid #e6edf0}
+  .content{flex:1;max-width:72%}
+  .content .page{display:none}
+  .content .page.active{display:block}
+  .page h2{margin:0 0 8px 0;font-size:18px}
+  .section{margin-bottom:18px}
+  .section h3{margin:6px 0;font-size:16px}
+  .section p{margin:6px 0;color:var(--muted);line-height:1.55}
+  .bullets{margin-left:14px}
+  .bullets li{margin:6px 0;color:#20323a}
+  .key{display:inline-block;padding:6px 8px;border-radius:8px;background:#f0fff4;color:var(--accent-dark);font-weight:700;margin-right:8px}
+  .meta{font-size:13px;color:var(--muted)}
+  .nav-actions{display:flex;gap:8px;margin-top:12px}
+  .btn{background:var(--accent);color:#fff;padding:8px 10px;border-radius:8px;border:0;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--accent-dark);border:1px solid rgba(3,145,94,.12)}
+  .toc{margin-top:12px;font-size:14px}
+  .toc a{display:block;padding:6px 0;color:#0b3b2f;text-decoration:none}
+  .footer{margin:28px 0;text-align:center;color:var(--muted);font-size:13px}
+  .kbd{font-family:monospace;background:#f4f7f6;padding:2px 6px;border-radius:6px;border:1px solid #eef2f1;font-size:13px}
+  /* responsive */
+  @media (max-width:980px){
+    main{flex-direction:column}
+    nav{position:relative;width:100%;max-width:none}
+    .content{max-width:100%}
+  }
+  /* Print friendly */
+  @media print{
+    header,nav .card, .nav-actions, .search {display:none}
+    .content{max-width:100%}
+    body{background:white;color:black}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <h1>NSTP / ROTC — Full Detailed Reviewer</h1>
+        <div class="intro">Comprehensive study notes for the 10 key NSTP/ROTC topics — definitions, legal basis, duties, threats, intelligence, drills, hygiene, and more.</div>
+      </div>
+      <div class="meta">Format: Detailed notes • Printable • Offline</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <nav>
+    <div class="card">
+      <div class="search">
+        <input id="searchBox" placeholder="Search topics or keywords (e.g. RA 9163, countersign)" />
+        <button class="btn ghost" id="searchBtn">Search</button>
+      </div>
+
+      <div class="lesson-list" id="lessonList">
+        <!-- Buttons added by JS -->
+      </div>
+
+      <div class="toc card" style="margin-top:12px">
+        <strong>Quick navigation</strong>
+        <div style="margin-top:8px">
+          <a href="#" data-target="history">1. History of NSTP / ROTC</a>
+          <a href="#" data-target="legal">2. Legal Basis of NSTP and ROTC</a>
+          <a href="#" data-target="afp">3. AFP Organization</a>
+          <a href="#" data-target="courtesy">4. Military Courtesy & Discipline</a>
+          <a href="#" data-target="interior">5. Interior Guard Duties</a>
+          <a href="#" data-target="threats">6. Threats to National Security</a>
+          <a href="#" data-target="antiterror">7. Anti & Counter-Terrorism</a>
+          <a href="#" data-target="intelligence">8. Basic Intelligence</a>
+          <a href="#" data-target="drills">9. Drills & Ceremonies</a>
+          <a href="#" data-target="hygiene">10. Personal Hygiene & Sanitation</a>
+        </div>
+      </div>
+
+      <div class="nav-actions" style="margin-top:12px">
+        <button class="btn" id="printBtn">Print / Save as PDF</button>
+        <button class="btn ghost" id="downloadBtn">Download HTML</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="content">
+    <!-- Lessons content: each page hidden/shown -->
+    <article id="history" class="page active card" style="padding:18px">
+      <h2>1. History of NSTP / ROTC</h2>
+      <div class="meta">Background, evolution, and rationale</div>
+
+      <div class="section">
+        <h3>Overview</h3>
+        <p>
+          The National Service Training Program (NSTP) and the Reserve Officers' Training Corps (ROTC) reflect the Philippines' historical approach to developing civic consciousness,
+          national defense awareness, and community service among the youth. Originally, ROTC was widely implemented as a pre-induction military training program for tertiary students.
+          Over time, issues and public debates about compulsory military training and abuses led to legislative reform and the creation of NSTP.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Key milestones</h3>
+        <ul class="bullets">
+          <li><strong>Pre-NSTP</strong>: ROTC operated as the prevalent national training program for college students in the mid-20th century.</li>
+          <li><strong>Reforms & controversies</strong>: Allegations of hazing, abuses, and debates on mandatory military training led to calls for change.</li>
+          <li><strong>RA 9163 (NSTP Act)</strong>: Enacted to provide alternatives to compulsory ROTC and emphasize civic welfare and literacy training alongside voluntary ROTC.</li>
+          <li><strong>Implementation</strong>: NSTP has three components: ROTC, CWTS (Civic Welfare Training Service), and LTS (Literacy Training Service). Students choose one as per law.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Purpose & rationale</h3>
+        <p>
+          NSTP was designed to:
+        </p>
+        <ul class="bullets">
+          <li>Develop civic consciousness and defense preparedness without enforcing a single mode (military) on all students.</li>
+          <li>Provide community service and literacy training that directly benefits local communities.</li>
+          <li>Preserve the option for military training through the ROTC component while protecting students' rights and welfare.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Important facts to remember</h3>
+        <ul class="bullets">
+          <li><span class="key">RA 9163</span> = NSTP Act (main legal basis).</li>
+          <li>Three components: <strong>ROTC</strong>, <strong>CWTS</strong>, <strong>LTS</strong>.</li>
+          <li>Objective: civic consciousness, community service, and possible defense preparedness.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Examples (typical activities)</h3>
+        <p>
+          CWTS: community health drives, environmental clean-ups, feeding programs. LTS: literacy classes and teaching adults/children basic reading & numeracy. ROTC: basic military drills, leadership training, and disaster-response modules.
+        </p>
+      </div>
+    </article>
+
+    <article id="legal" class="page card" style="padding:18px">
+      <h2>2. Legal Basis of NSTP and ROTC</h2>
+      <div class="meta">Laws, implementing agencies, rights and responsibilities</div>
+
+      <div class="section">
+        <h3>Primary statute</h3>
+        <p>
+          <strong>Republic Act No. 9163</strong> — the National Service Training Program (NSTP) Act — is the primary legal framework that regulates the NSTP in higher educational institutions.
+          RA 9163 prescribes the NSTP components, implementation guidelines, and students' rights, and aims to mainstream civic consciousness and community service.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Related laws and provisions</h3>
+        <ul class="bullets">
+          <li><strong>RA 7077</strong> — governing reservists and reinforcing national defense concepts (relevant background law regarding reserves).</li>
+          <li>Other administrative orders and CHED implementing guidelines govern how NSTP is executed in tertiary institutions.</li>
+          <li>School policies and Memoranda from CHED/DepEd provide implementation details for universities and colleges.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Student rights and requirements</h3>
+        <p>
+          Under RA 9163, students generally have the right to choose among the three NSTP components. The law also protects students from abusive practices in training and outlines minimum class hours and program requirements.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Implementation points</h3>
+        <ul class="bullets">
+          <li>Institutions must provide accredited NSTP courses and supervision.</li>
+          <li>ROTC is retained as a voluntary component—not mandatory across the board.</li>
+          <li>Faculty and coordinators must follow CHED or institution-specific implementation rules.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Quick facts</h3>
+        <ul class="bullets">
+          <li><span class="key">Implementing body</span>: CHED (for higher education) coordinates the guidelines.</li>
+          <li><span class="key">Components</span>: ROTC, CWTS, LTS — students choose one.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="afp" class="page card" style="padding:18px">
+      <h2>3. AFP Organization</h2>
+      <div class="meta">Structure, branches, commands, roles</div>
+
+      <div class="section">
+        <h3>AFP overview</h3>
+        <p>
+          The Armed Forces of the Philippines (AFP) is the country's primary defense establishment. It is organized into service branches, joint commands, and support units, each with responsibilities for national defense, internal security, and disaster response as mandated by law.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Main branches</h3>
+        <ul class="bullets">
+          <li><strong>Philippine Army (PA)</strong> — ground operations, infantry, armor, artillery, engineers.</li>
+          <li><strong>Philippine Navy (PN)</strong> — naval operations, maritime security, includes the Marines.</li>
+          <li><strong>Philippine Air Force (PAF)</strong> — air operations, air support, logistics via air.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Specialized and support commands</h3>
+        <ul class="bullets">
+          <li>Reserve Command — manages reservists and mobilization.</li>
+          <li>Intelligence Service of the AFP (ISAFP) — handles military intelligence and information gathering.</li>
+          <li>Civil Relations, Medical, Logistics, and Engineering units support broader operations and civil-military actions.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Command and civilian leadership</h3>
+        <p>
+          The President of the Philippines is the constitutional <strong>Commander-in-Chief</strong>. Operational leadership and the highest uniformed officer is the AFP Chief of Staff.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Concepts to remember</h3>
+        <ul class="bullets">
+          <li>Service branches vs. joint commands.</li>
+          <li>Roles include external defense, support to civil authorities, humanitarian assistance, and disaster response.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="courtesy" class="page card" style="padding:18px">
+      <h2>4. Military Courtesy and Discipline</h2>
+      <div class="meta">Standards of behavior, ranks, proper conduct</div>
+
+      <div class="section">
+        <h3>Definition & importance</h3>
+        <p>
+          Military courtesy and discipline are institutional behaviors, protocols, and standards that maintain respect, order, unit cohesion, and operational effectiveness. Courtesy builds trust between ranks; discipline ensures compliance with orders and safety.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Core elements</h3>
+        <ul class="bullets">
+          <li>Saluting and proper greeting (addressing superiors as "Sir" or "Ma'am").</li>
+          <li>Uniform standards and personal appearance.</li>
+          <li>Punctuality for formations, drills, and duties.</li>
+          <li>Obedience to lawful orders and reporting violations.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Disciplinary measures</h3>
+        <p>
+          Infractions range from minor (tardiness) to major (insubordination, gross misconduct). Appropriate responses include counseling, reprimands, administrative penalties, or more serious military justice procedures depending on severity.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Practical examples</h3>
+        <ul class="bullets">
+          <li>Standards during inspection: properly worn uniform, polished boots, hair/grooming regulated.</li>
+          <li>Behavior during ceremonies: silence, attention, and correct execution of commands.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="interior" class="page card" style="padding:18px">
+      <h2>5. Interior Guard Duties</h2>
+      <div class="meta">Guard responsibilities, rules of sentry, countersign</div>
+
+      <div class="section">
+        <h3>Purpose of interior guard</h3>
+        <p>
+          Interior guards protect personnel, property, information, and maintain order within facilities. They enforce rules, monitor access, and respond to incidents.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Typical guard duties</h3>
+        <ul class="bullets">
+          <li>Monitor entry and verify identities; check passes and IDs.</li>
+          <li>Maintain a guard logbook with entries for visitors, incidents, and unusual occurrences.</li>
+          <li>Conduct regular patrols (rounds) of assigned areas and check physical security.</li>
+          <li>Challenge unknown or suspicious persons using the proper procedure and countersign.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Guard orders and countersign</h3>
+        <p>
+          Guards rely on standing orders (general orders) such as "quit my post only when properly relieved." The countersign (password) is used in challenge-and-reply procedures to verify friendly personnel during low-visibility or high-risk periods.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Incident response</h3>
+        <ul class="bullets">
+          <li>Isolate and secure the scene, notify supervisors and appropriate authorities, and log the event.</li>
+          <li>Do not touch suspicious packages; instead, cordon off area and call bomb/CBRN protocols as required.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="threats" class="page card" style="padding:18px">
+      <h2>6. Threats to National Security</h2>
+      <div class="meta">Types of threats, root causes, strategic response</div>
+
+      <div class="section">
+        <h3>Categories of threats</h3>
+        <ul class="bullets">
+          <li><strong>Internal threats</strong>: insurgency, organized crime, terrorism within borders.</li>
+          <li><strong>External threats</strong>: interstate aggression, foreign military buildup, maritime disputes.</li>
+          <li><strong>Transnational threats</strong>: cyberattacks, trafficking, terrorism financing across borders.</li>
+          <li><strong>Non-traditional threats</strong>: climate change impacts, pandemics, large-scale disasters that affect stability.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Root causes</h3>
+        <p>
+          Social inequality, poverty, poor governance, lack of educational and employment opportunities can be root causes driving internal conflict or recruitment by extremist groups. Addressing root causes requires whole-of-society approaches.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Response instruments</h3>
+        <ul class="bullets">
+          <li>Diplomacy and international law for interstate disputes.</li>
+          <li>Intelligence-driven law enforcement for internal threats.</li>
+          <li>Development and governance programs to address socio-economic drivers.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Key terms</h3>
+        <ul class="bullets">
+          <li><strong>Potential threat</strong>: there is an intention but insufficient means.</li>
+          <li><strong>Realized threat</strong>: capability and intention coincide.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="antiterror" class="page card" style="padding:18px">
+      <h2>7. Anti and Counter-Terrorism</h2>
+      <div class="meta">Prevention, detection, response, and community measures</div>
+
+      <div class="section">
+        <h3>Definitions</h3>
+        <p>
+          Terrorism refers to acts aimed at creating fear or coercing governments/societies for political, ideological, or religious objectives. Counter-terrorism (CT) covers the policies, laws, and actions taken to prevent, deter, and respond to terrorist acts.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Counter-terrorism framework</h3>
+        <ul class="bullets">
+          <li><strong>Prevention</strong>: intelligence, border controls, financial controls to stop radicalization and limit access to resources.</li>
+          <li><strong>Protection</strong>: hardening targets, security checks, protective infrastructure.</li>
+          <li><strong>Preparedness</strong>: emergency plans, drills, medical readiness.</li>
+          <li><strong>Response</strong>: coordinated law enforcement and military action, investigation, and victim support.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Community role</h3>
+        <p>
+          Local communities play a vital role in early detection of radicalization, reporting suspicious behavior, and supporting reintegration programs for individuals at risk. Community engagement reduces isolation and helps build resilience.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Examples of CT measures</h3>
+        <ul class="bullets">
+          <li>Physical security at ports/airports, intelligence cooperation, tracking terrorist financing, and deradicalization programs.</li>
+          <li>Inter-agency cooperation between police, military, intelligence, and justice systems.</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="intelligence" class="page card" style="padding:18px">
+      <h2>8. Basic Intelligence</h2>
+      <div class="meta">Cycle, sources, analysis, and uses</div>
+
+      <div class="section">
+        <h3>Intelligence cycle</h3>
+        <p>
+          The classical intelligence cycle includes: <strong>Planning/Direction → Collection → Processing/Collation → Analysis/Production → Dissemination</strong>. Feedback from consumers informs subsequent cycles.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Intelligence disciplines & sources</h3>
+        <ul class="bullets">
+          <li><strong>HUMINT</strong> — human intelligence (informants, interviews).</li>
+          <li><strong>SIGINT</strong> — signals intelligence (communications intercepts).</li>
+          <li><strong>IMINT</strong> — imagery intelligence (aerial/satellite imagery).</li>
+          <li><strong>OSINT</strong> — open source intelligence (media, social media, publications).</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Key concepts</h3>
+        <ul class="bullets">
+          <li><strong>Negative facts</strong>: the absence of expected items is itself intelligence (e.g., missing convoy movements).</li>
+          <li><strong>Validation</strong>: verifying sources and corroborating information to reduce errors.</li>
+          <li><strong>Predictive analysis</strong>: assessing likely enemy courses of action and intent.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Products & use</h3>
+        <p>
+          Intelligence reports, briefings, assessments, and warnings inform commanders and policymakers. Good intelligence supports timely decisions, risk reduction, and resource allocation.
+        </p>
+      </div>
+    </article>
+
+    <article id="drills" class="page card" style="padding:18px">
+      <h2>9. Drills and Ceremonies</h2>
+      <div class="meta">Commands, formations, parade procedures, and ceremonies</div>
+
+      <div class="section">
+        <h3>Purpose</h3>
+        <p>
+          Drills develop unit discipline, coordination, and ability to move/take action as a cohesive group. Ceremonies reinforce tradition, respect for symbols (colors/flags), and honors for dignitaries.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Common commands & terms</h3>
+        <ul class="bullets">
+          <li><strong>Attention</strong> — the formal posture of alertness.</li>
+          <li><strong>At ease</strong> — relaxed stance but still disciplined.</li>
+          <li><strong>Forward march</strong>, <strong>Halt</strong>, <strong>Left face / Right face</strong> — basic movement commands.</li>
+          <li><strong>Present arms</strong> — salute executed in ceremonies (weapon or hand salute depending on context).</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Cadences and marching</h3>
+        <p>
+          Quick time usually uses about 120 steps per minute. Proper cadence, step length, and timing are practiced for uniformity during parade and movement.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Ceremonial elements</h3>
+        <ul class="bullets">
+          <li>Flag/Colors presentation and honors</li>
+          <li>March-past and inspection routines</li>
+          <li>Orders of precedence for dignitaries</li>
+        </ul>
+      </div>
+    </article>
+
+    <article id="hygiene" class="page card" style="padding:18px">
+      <h2>10. Personal Hygiene and Sanitation</h2>
+      <div class="meta">Field hygiene, disease prevention, sanitation practices</div>
+
+      <div class="section">
+        <h3>Why hygiene matters</h3>
+        <p>
+          Maintaining personal hygiene and sanitation prevents disease, maintains morale, and preserves combat effectiveness. In communal living or field conditions, poor sanitation can quickly degrade unit readiness.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Personal hygiene practices</h3>
+        <ul class="bullets">
+          <li>Regular bathing and changing of underclothes.</li>
+          <li>Frequent handwashing with soap before eating and after latrine use.</li>
+          <li>Trimming nails, laundering clothes, and grooming standards for disease prevention.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Sanitation in camps</h3>
+        <ul class="bullets">
+          <li>Designated latrines located downhill and away from water sources.</li>
+          <li>Proper disposal of solid and liquid waste—avoid contaminating drinking water.</li>
+          <li>Food storage covered, protected from pests; refuse management to prevent flies/rodents.</li>
+        </ul>
+      </div>
+
+      <div class="section">
+        <h3>Safe water practices</h3>
+        <p>
+          Boiling water (recommended durations vary depending on altitude and guidance; common field guidance references boiling for at least several minutes if uncertain) or using filtration/chlorination when available. Always avoid using contaminated water sources for drinking or cooking.
+        </p>
+      </div>
+
+      <div class="section">
+        <h3>Quick tips</h3>
+        <ul class="bullets">
+          <li>Hand sanitizer with at least 60% alcohol if soap and water are unavailable.</li>
+          <li>Keep personal items dry and aired to prevent fungal infections.</li>
+        </ul>
+      </div>
+    </article>
+
+    <!-- End of lessons -->
+    <div class="footer card" style="margin-top:18px">
+      <div style="font-weight:700">Study tips</div>
+      <div class="meta" style="margin-top:6px">
+        - Use the search box to jump to keywords (e.g., "RA 9163", "countersign", "IMINT").<br>
+        - Print this page (use <span class="kbd">Print / Save as PDF</span>) for offline study.<br>
+        - Combine with the quiz file you already have for test practice.
+      </div>
+    </div>
+  </section>
+</main>
+
+<div style="margin-top:10px">
+  <a href="sld.html" class="btn" style="text-decoration:none;background:#fff;color:#064e3b;font-weight:600;padding:10px 16px;border-radius:8px;display:inline-block">
+    🎯 Start Quiz
+  </a>
+</div>
+
+<script>
+/* =========================
+   Interactive behavior JS
+   ========================= */
+
+const lessons = [
+  {id:'history', title:'History of NSTP / ROTC'},
+  {id:'legal', title:'Legal Basis of NSTP and ROTC'},
+  {id:'afp', title:'AFP Organization'},
+  {id:'courtesy', title:'Military Courtesy & Discipline'},
+  {id:'interior', title:'Interior Guard Duties'},
+  {id:'threats', title:'Threats to National Security'},
+  {id:'antiterror', title:'Anti & Counter-Terrorism'},
+  {id:'intelligence', title:'Basic Intelligence'},
+  {id:'drills', title:'Drills & Ceremonies'},
+  {id:'hygiene', title:'Personal Hygiene & Sanitation'}
+];
+
+const lessonListEl = document.getElementById('lessonList');
+const pages = document.querySelectorAll('.page');
+const searchBox = document.getElementById('searchBox');
+const searchBtn = document.getElementById('searchBtn');
+
+function makeList(){
+  lessons.forEach((l, idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'lesson-btn';
+    btn.innerHTML = `<div class="num">${idx+1}</div><div><div style="font-weight:700">${l.title}</div><div class="meta" style="margin-top:2px">Click to open</div></div>`;
+    btn.addEventListener('click', ()=>showPage(l.id));
+    lessonListEl.appendChild(btn);
+  });
+}
+makeList();
+
+function showPage(id){
+  pages.forEach(p => { p.classList.remove('active') });
+  const target = document.getElementById(id);
+  if(target) target.classList.add('active');
+  // scroll into view
+  target && target.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// quick nav links in TOC
+document.querySelectorAll('.toc a').forEach(a=>{
+  a.addEventListener('click', e=>{
+    e.preventDefault();
+    const tgt = a.getAttribute('data-target');
+    showPage(tgt);
+  });
+});
+
+// search functionality (simple keyword search across lesson text)
+function searchKeyword(q){
+  q = q.trim().toLowerCase();
+  if(!q) return;
+  // find page containing the keyword
+  let found = null;
+  pages.forEach(p=>{
+    if(found) return;
+    if(p.textContent.toLowerCase().includes(q)) found = p;
+  });
+  if(found){
+    pages.forEach(p => p.classList.remove('active'));
+    found.classList.add('active');
+    found.scrollIntoView({behavior:'smooth', block:'start'});
+    // highlight matches: briefly flash background where word found (simple)
+    const bodyText = found.innerHTML;
+    const re = new RegExp(q, 'gi');
+    const highlighted = bodyText.replace(re, match => `<mark style="background:yellow;color:#000">${match}</mark>`);
+    found.innerHTML = highlighted;
+    // remove highlight after 4 seconds (restore original by reloading static content)
+    setTimeout(()=>location.reload(), 4200);
+  } else {
+    alert('No results found for: ' + q);
+  }
+}
+searchBtn.addEventListener('click', ()=> searchKeyword(searchBox.value));
+searchBox.addEventListener('keydown', (e)=>{ if(e.key==='Enter') searchKeyword(searchBox.value) });
+
+// print/save button
+document.getElementById('printBtn').addEventListener('click', ()=> window.print());
+
+// download HTML button: prepare full page HTML and trigger download
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  // assemble a minimal standalone HTML: grab document.documentElement.outerHTML
+  const html = '<!doctype html>\\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'nstp_rotc_reviewer.html';
+  document.body.appendChild(a);
+  a.click();
+  URL.revokeObjectURL(url);
+  a.remove();
+});
+
+/* keyboard navigation: 1-9 open lessons 1..9, 0 opens 10 */
+document.addEventListener('keydown', (e)=>{
+  if(e.key>='0' && e.key<='9'){
+    const n = (e.key === '0') ? 10 : parseInt(e.key,10);
+    if(n>=1 && n<=lessons.length) showPage(lessons[n-1].id);
+  }
+});
+
+// on load: ensure first page active
+document.addEventListener('DOMContentLoaded', ()=> {
+  showPage('history');
+});
+</script>
+</body>
+</html>

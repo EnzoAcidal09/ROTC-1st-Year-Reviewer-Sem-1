@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>NSTP / ROTC — Review Quizzes (Static) — 15+ Qs per Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#0b6;--bg:#f5f7fb;--card:#fff;--muted:#6b7280}
+  *{box-sizing:border-box}
+  body{font-family:Inter,system-ui,Segoe UI,Roboto,-apple-system,Arial;margin:0;background:var(--bg);color:#05202a}
+  header{background:linear-gradient(90deg,#064E3B,#0B6);color:white;padding:20px 24px}
+  .wrap{max-width:1100px;margin:22px auto;padding:0 16px}
+  .grid{display:grid;gap:12px}
+  .lesson-btn{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 20px rgba(6,8,23,.06);border:1px solid #e6edf0;cursor:pointer;text-align:left}
+  .lesson-btn h3{margin:0;font-size:16px}
+  .controls{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+  .quiz-card{background:var(--card);padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(6,8,23,.06)}
+  .answers{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .ans-btn{padding:10px;border-radius:8px;border:1px solid #e6edf0;background:#fff;cursor:pointer;text-align:left}
+  .ans-btn.correct{outline:3px solid rgba(3,145,94,.12)}
+  .ans-btn.wrong{opacity:.6;outline:3px solid rgba(255,76,76,.08)}
+  footer{margin:36px 0;text-align:center;color:var(--muted)}
+  .tags{font-size:13px;color:var(--muted)}
+  .small{font-size:13px;color:var(--muted)}
+  button.primary{background:var(--accent);color:#fff;padding:10px 14px;border-radius:8px;border:0}
+  .hidden{display:none}
+  .badge{display:inline-block;padding:6px 8px;border-radius:999px;background:#e6ffef;color:#054; font-weight:600}
+  input[type="text"]{padding:10px;border-radius:8px;border:1px solid #e6edf0}
+  textarea{padding:10px;border-radius:8px;border:1px solid #e6edf0}
+  .review-q{padding:8px;border-bottom:1px solid #eef2f7}
+  .meta{color:#475569;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>NSTP / ROTC Review Quizzes</h1>
+    <div class="small">10 lessons — each has 15+ questions. Randomized per attempt. Types: Multiple Choice, True/False, Identification, Enumeration.</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="lesson-list" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:18px">
+    <!-- JS inserts lesson buttons -->
+  </section>
+
+  <section id="quiz-area" class="hidden">
+    <div class="controls">
+      <button id="back-home" class="primary">← Back to lessons</button>
+      <div style="flex:1"></div>
+      <label class="small">Questions per attempt:
+        <select id="numQs" style="margin-left:8px">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="12">12</option>
+          <option value="15" selected>15</option>
+          <option value="20">20</option>
+        </select>
+      </label>
+      <label class="small" style="margin-left:12px">Shuffle answers:
+        <input id="shuffleAnswers" type="checkbox" checked style="margin-left:6px"/>
+      </label>
+    </div>
+
+    <div id="quiz-card" class="quiz-card">
+      <div id="lesson-title"><h2></h2></div>
+      <div id="qnum" class="small"></div>
+      <div id="question-text" style="margin-top:8px;font-size:18px;font-weight:600"></div>
+      <div id="question-meta" class="small"></div>
+
+      <div class="answers" id="answers"></div>
+
+      <div style="display:flex;gap:8px;margin-top:14px;align-items:center">
+        <button id="next-btn" class="primary">Next</button>
+        <button id="show-review" class="ans-btn">Show review</button>
+        <div style="flex:1"></div>
+        <div id="score-badge" class="badge hidden"></div>
+      </div>
+    </div>
+
+    <div id="review-card" class="quiz-card hidden" style="margin-top:12px">
+      <h3>Review</h3>
+      <div id="review-list"></div>
+      <div style="margin-top:12px"><button id="retry" class="primary">Retry this lesson</button></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Built from lessons you uploaded — each lesson now has 15+ questions. Tell me any edits and I’ll update questions.
+</footer>
+
+<div style="margin-top:10px">
+  <a href="Reviewer-ROTC.html" class="btn" style="text-decoration:none;background:#fff;color:#064e3b;font-weight:600;padding:10px 16px;border-radius:8px;display:inline-block">
+    Back to Reviewer
+  </a>
+</div>
+
+<script>
+/* ================== Expanded QUESTION BANK (15+ per lesson) ===================
+   Each lesson object: id, title, questions[].
+   Question types:
+     - mcq: {type:'mcq', q, options:[...], answer:index, explanation}
+     - tf:  {type:'tf', q, answer:true/false, explanation}
+     - id:  {type:'id', q, answer:'short phrase', explanation}
+     - enum:{type:'enum', q, answers:[...], count:n, explanation}
+*/
+
+/* ---------- BANK START ---------- */
+const BANK = [
+  /* 1. History of NSTP / ROTC */
+  {
+    id: "history",
+    title: "History of NSTP / ROTC",
+    questions: [
+      { type:"mcq", q:"Which act created the National Service Training Program (NSTP)?", options:["RA 7077","RA 6713","RA 9163","PD 1706"], answer:2, explanation:"RA 9163 is the NSTP Act (also known as NSTP Act of 2001, implemented 2002)." },
+      { type:"mcq", q:"Before NSTP, which program was the commonly implemented national training program in colleges?", options:["LTS","ROTC","CWTS","AFP Reserve"], answer:1, explanation:"ROTC was widely implemented prior to the NSTP law." },
+      { type:"tf", q:"RA 9163 made ROTC optional, allowing students to choose among NSTP components.", answer:true, explanation:"RA 9163 provided three components (ROTC, CWTS, LTS) and allowed students to choose." },
+      { type:"id", q:"Name one of the three NSTP components (short form).", answer:"CWTS", explanation:"Components: ROTC, CWTS (Civic Welfare Training Service), LTS (Literacy Training Service)." },
+      { type:"mcq", q:"Which year is commonly associated with the enactment of RA 9163?", options:["1998","2002","2007","2010"], answer:1, explanation:"RA 9163 was enacted in 2001 and implemented in 2002." },
+      { type:"mcq", q:"One purpose of NSTP is to:", options:["Mandate conscription","Enhance civic consciousness","Provide weapons training","Replace basic education"], answer:1, explanation:"NSTP aims to develop civic-mindedness and community service." },
+      { type:"tf", q:"NSTP aims only to produce military personnel.", answer:false, explanation:"NSTP aims at civic welfare, literacy, or military training (ROTC) depending on component." },
+      { type:"id", q:"What does LTS stand for?", answer:"Literacy Training Service", explanation:"LTS is the Literacy Training Service component." },
+      { type:"mcq", q:"Which NSTP component focuses on community development and civic welfare?", options:["ROTC","CWTS","LTS","Reserve"], answer:1, explanation:"CWTS focuses on community welfare and development." },
+      { type:"enum", q:"Name two objectives of NSTP (any two):", answers:["Civic consciousness","Discipline","Military conscription","Skill development","Community service"], count:2, explanation:"Objectives include civic consciousness, community service, discipline and preparedness." },
+      { type:"mcq", q:"Who primarily enforces NSTP rules in schools?", options:["Department of Education","CHED and TESDA","CHED (for higher ed) and schools","Local police"], answer:2, explanation:"CHED and individual higher-education institutions implement NSTP for tertiary students." },
+      { type:"tf", q:"NSTP replaced mandatory ROTC entirely for all students.", answer:false, explanation:"ROTC remains a component; RA 9163 made participation optional among components." },
+      { type:"mcq", q:"Which concept made ROTC controversial and triggered NSTP reforms?", options:["Mandatory military service","Volunteerism","Corruption","Lack of uniforms"], answer:0, explanation:"Mandatory ROTC and abuses in training caused debates that led to reforms." },
+      { type:"id", q:"Give the short form of the law commonly called the 'NSTP Act'.", answer:"RA 9163", explanation:"RA 9163 is the NSTP Act." },
+      { type:"enum", q:"List three types of activities under CWTS (examples):", answers:["Community health","Feeding programs","Environmental cleanup","Combat training","Parade drill"], count:3, explanation:"Typical CWTS activities: community health, feeding, literacy, environmental projects." }
+    ]
+  },
+
+  /* 2. Legal Basis of NSTP and ROTC */
+  {
+    id: "legal",
+    title: "Legal Basis of NSTP and ROTC",
+    questions: [
+      { type:"mcq", q:"Which government act governs NSTP?", options:["RA 6758","RA 9163","RA 7077","EO 272"], answer:1, explanation:"RA 9163 is the National Service Training Program Act." },
+      { type:"tf", q:"RA 7077 is only about reservists and complements NSTP laws.", answer:true, explanation:"RA 7077 concerns reservists; it complements national service policies." },
+      { type:"id", q:"What component of NSTP is specifically focused on literacy?", answer:"LTS", explanation:"LTS stands for Literacy Training Service." },
+      { type:"mcq", q:"Which body issues implementing rules for NSTP in higher education?", options:["Department of Health","CHED","Supreme Court","Local Government Units"], answer:1, explanation:"CHED issues implementing guidelines for higher education institutions." },
+      { type:"tf", q:"Under RA 9163, local governments have no role in the implementation of NSTP.", answer:false, explanation:"Local units may partner for community projects and implementation support." },
+      { type:"mcq", q:"NSTP aims to promote which among students?", options:["Tax compliance","Civic consciousness and defense preparedness","Only military skills","Higher wages"], answer:1, explanation:"NSTP promotes civic consciousness, defense preparedness, and national development." },
+      { type:"id", q:"Name the Republic Act number that is the NSTP Act.", answer:"RA 9163", explanation:"RA 9163 is the National Service Training Program Act." },
+      { type:"mcq", q:"Which agency handles ROTC programs affiliated with the military?", options:["Department of Education","Department of Interior","Armed Forces of the Philippines (AFP) through schools","Bureau of Corrections"], answer:2, explanation:"ROTC is implemented in coordination with AFP and schools." },
+      { type:"enum", q:"Name two rights or protections RA 9163 provides students (examples):", answers:["Right to choose component","Protection from abuse","Guaranteed stipend","Mandatory military deployment"], count:2, explanation:"RA 9163 protects students' choice of component and guards against abuse." },
+      { type:"tf", q:"RA 9163 requires all students to serve in military reserves after graduation.", answer:false, explanation:"RA 9163 does not automatically make graduates reservists; reservist laws are separate." },
+      { type:"mcq", q:"Which is an implementing mechanism of NSTP?", options:["Civilian draft","Program components and accredited providers","Forced enlistment","Mandatory overseas service"], answer:1, explanation:"NSTP uses components and institutional implementation." },
+      { type:"id", q:"Short form: Civic Welfare Training Service", answer:"CWTS", explanation:"CWTS is the civic welfare strand of NSTP." },
+      { type:"mcq", q:"Which of these is NOT a direct objective of RA 9163?", options:["Civic responsibility","Professional military officer commissioning","Community service","Patriotism"], answer:1, explanation:"Commissioning officers is not a primary objective of RA 9163." },
+      { type:"tf", q:"NSTP programs may include community-based training and education.", answer:true, explanation:"Community-based activities are core to CWTS and LTS." },
+      { type:"enum", q:"Give two examples of institutions that implement NSTP.", answers:["Universities","Colleges","Local NGOs","Military bases"], count:2, explanation:"Universities, colleges (often in partnership with NGOs or LGUs) implement NSTP." }
+    ]
+  },
+
+  /* 3. AFP Organization */
+  {
+    id: "afp",
+    title: "AFP Organization",
+    questions: [
+      { type:"mcq", q:"Which is a principal branch of the AFP?", options:["Philippine Coast Guard","Philippine Army","Bureau of Customs","Philippine Red Cross"], answer:1, explanation:"AFP branches include the Philippine Army, Navy (including Marines), and Air Force." },
+      { type:"mcq", q:"Which office is the head of state and Commander-in-Chief of the AFP?", options:["Secretary of National Defense","The President","Chief of Staff of the AFP","Senate"], answer:1, explanation:"The President is the Commander-in-Chief." },
+      { type:"tf", q:"The AFP includes an organized reserve component.", answer:true, explanation:"The AFP has a reserve command and reserve forces." },
+      { type:"id", q:"What does 'PA' commonly stand for in AFP units? (short form)", answer:"Philippine Army", explanation:"PA = Philippine Army." },
+      { type:"mcq", q:"Which AFP element primarily manages naval operations?", options:["Philippine Army","Philippine Navy","Philippine Air Force","AFP Logistics Command"], answer:1, explanation:"Philippine Navy manages naval forces." },
+      { type:"mcq", q:"Which organization handles civil-military operations and civic actions?", options:["Civil Relations Service","Medical Corps","Intelligence Service","Logistics"], answer:0, explanation:"Civil Relations Service handles civil-military activities." },
+      { type:"tf", q:"AFP Chief of Staff is the highest uniformed officer in the AFP.", answer:true, explanation:"The AFP Chief of Staff is the highest ranking uniformed officer operationally." },
+      { type:"id", q:"Name the AFP office responsible for intelligence (short name).", answer:"ISAFP", explanation:"Intelligence Service of the AFP (ISAFP) handles intelligence." },
+      { type:"mcq", q:"Which of these is typically not under AFP internal organization?", options:["Service branches","Joint commands","Department of Education","Support commands"], answer:2, explanation:"DepEd is civilian; AFP has branches, joint commands, and support units." },
+      { type:"enum", q:"List two joint commands of the AFP (examples):", answers:["Western Command","Northern Luzon Command","Joint Task Force","Philippine Navy"], count:2, explanation:"Examples include Western Command (WESTMINCOM), Northern Luzon Command (NOLCOM), Southern Command (SOUTHCOM)." },
+      { type:"mcq", q:"The Reserve Command's main mission is to:", options:["Train active-duty only","Manage reservists and mobilization","Run public schools","Conduct elections"], answer:1, explanation:"The Reserve Command manages mobilization and reserve matters." },
+      { type:"tf", q:"AFP is only concerned with external defense and not internal security.", answer:false, explanation:"AFP may be involved in internal security operations under law." },
+      { type:"id", q:"Short form of the unit that handles military engineering and construction?", answer:"CE" , explanation:"CE can refer to Combat Engineers or Corps of Engineers in some contexts — slide references usually point to engineering units." },
+      { type:"mcq", q:"Which AFP unit would handle air-to-ground support?", options:["Philippine Navy","Philippine Air Force","Army Medical Corps","Logistics"], answer:1, explanation:"The Air Force provides air support and air operations." },
+      { type:"tf", q:"AFP organizational structure includes specialized commands like medical, intelligence, and logistics.", answer:true, explanation:"AFP structure includes specialized and support commands." }
+    ]
+  },
+
+  /* 4. Military Courtesy and Discipline */
+  {
+    id: "courtesy",
+    title: "Military Courtesy and Discipline",
+    questions: [
+      { type:"mcq", q:"Saluting a superior officer is a sign of:", options:["Disrespect","Courtesy and respect","Rebellion","Informal chat"], answer:1, explanation:"Saluting is a formal sign of respect and military courtesy." },
+      { type:"tf", q:"Military discipline requires punctuality in formations and training.", answer:true, explanation:"Punctuality is a key part of discipline." },
+      { type:"mcq", q:"One effect of failing to follow military courtesy is:", options:["Immediate promotion","Disciplinary action","Extra allowances","None"], answer:1, explanation:"Violations may lead to disciplinary measures." },
+      { type:"id", q:"What is a common phrase used when presenting in formation to a commander? (short)", answer:"Sir/Ma'am", explanation:"Personnel address superiors as Sir or Ma'am." },
+      { type:"tf", q:"Uniform standards are irrelevant in military discipline.", answer:false, explanation:"Uniform standards are important to discipline and cohesion." },
+      { type:"mcq", q:"Which is considered disrespectful behavior in a military setting?", options:["Standing at attention","Talking loudly during inspection","Saluting correctly","Following orders"], answer:1, explanation:"Talking loudly during inspection is disrespectful." },
+      { type:"mcq", q:"A cadet found guilty of gross insubordination may face:", options:["Commendation","Court-martial or disciplinary action","Award","No consequence"], answer:1, explanation:"Serious offenses can result in severe disciplinary procedures." },
+      { type:"enum", q:"Name two elements of military courtesy (examples).", answers:["Salute","Proper address","Casual dress","Gossip"], count:2, explanation:"Salute and proper address are core courtesy elements." },
+      { type:"tf", q:"Obeying lawful orders is part of military discipline.", answer:true, explanation:"Following lawful orders is mandatory for discipline and order." },
+      { type:"id", q:"Short phrase for the formal posture when a soldier is upright and still.", answer:"Attention", explanation:"'Attention' is the formal posture." },
+      { type:"mcq", q:"Which is a minor disciplinary infraction (example)?", options:["Desertion","Tardiness for formation","Mutiny","Sabotage"], answer:1, explanation:"Tardiness is a minor infraction compared to desertion or mutiny." },
+      { type:"tf", q:"Cadets should avoid using rank names when addressing superiors.", answer:false, explanation:"Using proper rank or title is expected and respectful." },
+      { type:"mcq", q:"A public apology after a breach of discipline is used to:", options:["Avoid consequences","Acknowledge fault and restore trust","Increase punishment","None"], answer:1, explanation:"A genuine apology can help restore trust and responsibility." },
+      { type:"id", q:"What is the term for formal written reprimand in military context (short)?", answer:"Reprimand", explanation:"A reprimand is a formal disciplinary statement." },
+      { type:"tf", q:"Military courtesy is only for parades and not daily interactions.", answer:false, explanation:"Courtesy applies in daily interactions to maintain order." }
+    ]
+  },
+
+  /* 5. Interior Guard Duties */
+  {
+    id: "interior",
+    title: "Interior Guard Duties",
+    questions: [
+      { type:"mcq", q:"Primary duty of an interior guard is to:", options:["Train new recruits","Protect property and enforce order","Run canteens","Plan parades"], answer:1, explanation:"Interior guards preserve order, protect property, and guard personnel." },
+      { type:"tf", q:"Guards may quit their post only when properly relieved.", answer:true, explanation:"General order: quit post only when properly relieved." },
+      { type:"id", q:"What is the name for the password used in guard challenge-and-reply?", answer:"Countersign", explanation:"Countersign is the secret password used between sentries." },
+      { type:"mcq", q:"Which item is normally NOT part of interior guard duties?", options:["Checking IDs","Monitoring entry points","Cooking meals for personnel","Reporting incidents"], answer:2, explanation:"Cooking is not a standard guard duty." },
+      { type:"tf", q:"Interior guards should enforce rules impartially.", answer:true, explanation:"Impartial enforcement is necessary for order and fairness." },
+      { type:"mcq", q:"When an unauthorized person approaches a post, the guard should first:", options:["Open the gate","Challenge them and ask credentials","Shoot immediately","Ignore them"], answer:1, explanation:"Guards should challenge and verify identity." },
+      { type:"enum", q:"List two items an interior guard typically inspects (examples).", answers:["IDs","Vehicles","Medical records","School schedules"], count:2, explanation:"Guards check IDs, vehicles, packages, passes as needed." },
+      { type:"id", q:"What is the guard relieving another called? (short)", answer:"Relief", explanation:"Relieving a guard is called relief of post." },
+      { type:"mcq", q:"Which general order emphasizes reporting all violations?", options:["No. 1","No. 6","No. 3","No. 5"], answer:2, explanation:"General orders vary by manual — many include reporting violations; slides referenced standard general orders." },
+      { type:"tf", q:"Interior guards are allowed to accept bribes to permit entry.", answer:false, explanation:"Accepting bribes is illegal and violative of duty." },
+      { type:"mcq", q:"A guard's logbook should include:", options:["Daily menu","Entries for incidents and visitors","Movie times","Exam schedules"], answer:1, explanation:"Guard records include incidents, visitors, and significant events." },
+      { type:"id", q:"The routine walk performed by guards around their post is called a:", answer:"Patrol", explanation:"Patrolling or rounds are routine guard activities." },
+      { type:"mcq", q:"If there is a suspicious package, the guard should:", options:["Touch it","Isolate area and call authorities","Deliver it","Throw it away"], answer:1, explanation:"Do not touch; isolate area, alert authority/CBRN protocols as needed." },
+      { type:"tf", q:"Interior guards need to know evacuation procedures for their area.", answer:true, explanation:"Knowledge of evacuation and emergency procedures is essential." },
+      { type:"enum", q:"Name two personal qualities important for guards:", answers:["Alertness","Honesty","Laziness","Indifference"], count:2, explanation:"Alertness and honesty (and reliability) are key qualities." }
+    ]
+  },
+
+  /* 6. Threats to National Security */
+  {
+    id: "threats",
+    title: "Threats to National Security",
+    questions: [
+      { type:"mcq", q:"Which is an example of an internal security threat?", options:["Foreign naval invasion","Insurgency groups","Interstate war","International trade dispute"], answer:1, explanation:"Insurgency is an internal security threat." },
+      { type:"mcq", q:"Which of these is categorized as an external threat?", options:["Terrorist cells","Cyber attack from foreign actors","Local criminality","Community disputes"], answer:1, explanation:"Foreign cyber attacks are external threats." },
+      { type:"tf", q:"Economic instability can be a national security threat.", answer:true, explanation:"Economic problems can undermine national stability and security." },
+      { type:"id", q:"Short form of the communist insurgent group in the Philippines often cited in slide decks.", answer:"NPA", explanation:"NPA = New People's Army." },
+      { type:"mcq", q:"A 'threat' is best defined as:", options:["Only a military invasion","Any challenge to the state's survival or stability","A festive celebration","A sports competition"], answer:1, explanation:"Threats are challenges to security, survival, or stability." },
+      { type:"tf", q:"Non-state actors can pose serious national security threats.", answer:true, explanation:"Non-state actors like terrorist groups, cartels, hackers can threaten security." },
+      { type:"mcq", q:"Which is an example of a transnational threat?", options:["Local theft","Cybercrime across borders","School truancy","Traffic congestion"], answer:1, explanation:"Transnational crimes cross borders and threaten security." },
+      { type:"enum", q:"List two socio-economic root causes of internal threats (examples):", answers:["Poverty","Inequality","Overproduction","Excess tourism"], count:2, explanation:"Poverty and inequality are common root causes of internal unrest." },
+      { type:"tf", q:"Climate change and disaster risk may affect national security.", answer:true, explanation:"Disasters and climate change can create instability and security pressures." },
+      { type:"mcq", q:"An intelligence agency's role in national security is to:", options:["Organize parades","Collect and analyze information","Print money","Run schools"], answer:1, explanation:"Intelligence gathers and analyses information to inform policy and defense." },
+      { type:"id", q:"Give one short label for threats that are potential but not yet capable (two words ok).", answer:"Potential threat", explanation:"Potential threat = intention exists but capability lacking." },
+      { type:"mcq", q:"Border disputes are usually classified as:", options:["Internal threats","External threats","Economic programs","Health initiatives"], answer:1, explanation:"Border disputes are external state-to-state issues." },
+      { type:"tf", q:"Information operations and propaganda can be part of hybrid threats.", answer:true, explanation:"Information warfare and propaganda are hybrid threat components." },
+      { type:"enum", q:"Name two instruments of state power used to respond to threats:", answers:["Diplomacy","Military action","Concert planning","School syllabi"], count:2, explanation:"Diplomacy and military tools are commonly used to respond to threats." },
+      { type:"mcq", q:"Which threat requires multi-agency response (example)?", options:["Forest picnic","Terrorist attack","Solo academic exam","Sports meet"], answer:1, explanation:"Terrorist incidents need police, military, intel, emergency response." }
+    ]
+  },
+
+  /* 7. Anti and Counter-Terrorism */
+  {
+    id: "antiterror",
+    title: "Anti and Counter-Terrorism",
+    questions: [
+      { type:"mcq", q:"Terrorism's main aim often includes:", options:["Boost tourism","Create fear and coerce authorities","Organize festivals","Build schools"], answer:1, explanation:"Terrorism seeks to create fear, attract attention, or coerce political change." },
+      { type:"tf", q:"Counter-terrorism includes both preventive and reactive measures.", answer:true, explanation:"It includes prevention, disruption, investigation, and response." },
+      { type:"mcq", q:"Which is a preventive anti-terrorism measure?", options:["Physical security checks","Nothing","Writing a book","Celebration"], answer:0, explanation:"Physical security, vetting, intelligence and community engagement are preventive." },
+      { type:"id", q:"A short name for 'improvised explosive device' commonly mentioned in slides.", answer:"IED", explanation:"IED stands for Improvised Explosive Device." },
+      { type:"tf", q:"Community engagement can help detect radicalization early.", answer:true, explanation:"Community programs and public awareness help identify signs of radicalization." },
+      { type:"mcq", q:"A primary law enforcement role in counter-terrorism is:", options:["Collect taxes","Investigate plots and arrest suspects","Deliver the mail","Assign teachers"], answer:1, explanation:"Police investigate, arrest, and work with intelligence services." },
+      { type:"enum", q:"Name two agencies commonly involved in counter-terror operations:", answers:["Police","Military","Department of Tourism","Education Department"], count:2, explanation:"Police and military (and intelligence agencies) are commonly involved." },
+      { type:"mcq", q:"Which is an example of a soft-counterterrorism approach?", options:["Community programs","Bombing raids","Censorship only","None"], answer:0, explanation:"Soft approaches focus on deradicalization, education, and community resilience." },
+      { type:"tf", q:"Terrorist financing tracking is part of counter-terrorism efforts.", answer:true, explanation:"Following money flows is critical to disrupting networks." },
+      { type:"id", q:"What does 'CT' commonly shorthand for?", answer:"Counter-Terrorism", explanation:"CT = Counter-Terrorism." },
+      { type:"mcq", q:"In immediate response to an attack, priority is:", options:["Secure victims and scene","Take photos for social media","Ignore the area","Run a parade"], answer:0, explanation:"Rescuing victims and securing the scene are top priorities." },
+      { type:"tf', q:'Weapons proliferation is unrelated to terrorism.", answer:false, explanation:"Weapons spread increases capabilities of terrorist groups."},
+      { type:"mcq", q:"Which is essential for international counter-terror cooperation?", options:["Shared intelligence","Sharing celebrity posts","Shared holiday calendars","Common uniforms"], answer:0, explanation:"Intelligence sharing and legal cooperation are essential." },
+      { type:"id", q:"Short form: 'Foreign Terrorist Fighters' often mentioned in intel reports (FTF).", answer:"FTF", explanation:"FTF refers to Foreign Terrorist Fighters." },
+      { type:"enum", q:"List two indicators of radicalization (examples):", answers:["Sudden extreme views","Withdrawal from family","Improved grades","More socializing"], count:2, explanation:"Sudden extreme ideology or isolation can be indicators." }
+    ]
+  },
+
+  /* 8. Basic Intelligence */
+  {
+    id: "intelligence",
+    title: "Basic Intelligence",
+    questions: [
+      { type:"mcq", q:"Intelligence primarily provides:", options:["Weather forecasts only","Information for decision-making","Lunch menu","Architectural plans"], answer:1, explanation:"Intelligence informs decision-makers about threats and situations." },
+      { type:"tf", q:"Collection, analysis, and dissemination are core intelligence functions.", answer:true, explanation:"Those are the basic intelligence cycle steps." },
+      { type:"mcq", q:"Which is a human intelligence source?", options:["Satellite imagery","Interviews and informants","Signal intercepts","None"], answer:1, explanation:"Human sources like informants provide HUMINT." },
+      { type:"id", q:"Short name for 'Signals Intelligence'", answer:"SIGINT", explanation:"SIGINT = Signals Intelligence." },
+      { type:"mcq", q:"Negative facts in intelligence refers to:", options:["What is not present","Only enemy wins","A type of weapon","A training exercise"], answer:0, explanation:"Negative facts = absence of expected elements, which can be important." },
+      { type:"tf", q:"Intelligence must be verified before acting on it.", answer:true, explanation:"Verification reduces risk of wrong decisions." },
+      { type:"enum", q:"Name two intelligence disciplines (examples):", answers:["HUMINT","SIGINT","GOSSIP","SPORTS"], count:2, explanation:"Examples: HUMINT, SIGINT, IMINT (imagery), OSINT (open source)." },
+      { type:"mcq", q:"OSINT stands for:", options:["Open Source Intelligence","Operational Security Initiative","Organization of States","None"], answer:0, explanation:"OSINT = Open Source Intelligence." },
+      { type:"id", q:"Term for evaluating reliability of information (short)", answer:"Validation", explanation:"Validation or corroboration checks info reliability." },
+      { type:"mcq", q:"Which step comes after collection in the intel cycle?", options:["Dissemination","Analysis","Collection again","Recruiting"], answer:1, explanation:"After collection analysts process and analyze information." },
+      { type:"tf", q:"Intelligence can include economic and political information, not just military.", answer:true, explanation:"Intelligence covers many domains affecting security." },
+      { type:"mcq", q:"Which is a product of intelligence work?", options:["Social media posts","Threat assessments","Movie reviews","Recipe books"], answer:1, explanation:"Threat assessments and briefings are expected outputs." },
+      { type:"id", q:"Short form for 'Imagery Intelligence'", answer:"IMINT", explanation:"IMINT stands for Imagery Intelligence." },
+      { type:"mcq", q:"Analysis that predicts enemy actions is called:", options:["Prescriptive analysis","Predictive intelligence","Culinary analysis","None"], answer:1, explanation:"Predictive analysis attempts to forecast actions." },
+      { type:"enum", q:"List two protective measures for sensitive intelligence (examples):", answers:["Need-to-know","Encryption","Posting on social media","Public broadcast"], count:2, explanation:"Need-to-know and encryption protect sensitive info." }
+    ]
+  },
+
+  /* 9. Drills and Ceremonies */
+  {
+    id: "drills",
+    title: "Drills and Ceremonies",
+    questions: [
+      { type:"mcq", q:"Quick time cadence is typically how many steps per minute?", options:["90","120","160","200"], answer:1, explanation:"Quick time is commonly 120 steps per minute." },
+      { type:"tf", q:"'At ease' permits relaxed posture but remains silent unless ordered.", answer:true, explanation:"'At ease' is less rigid than 'attention' but still requires discipline." },
+      { type:"mcq", q:"Which command starts marching in formation?", options:["Eyes right","Forward march","At ease","Attention"], answer:1, explanation:"'Forward march' begins marching." },
+      { type:"id", q:"What is the word for turning the head and eyes while marching to salute: 'Eyes ____'.", answer:"Right", explanation:"'Eyes right' is executed to acknowledge a reviewing officer." },
+      { type:"mcq", q:"When halting from a march, which command completes the stop?", options:["Mark time","Halt","Dress right dress","Standby"], answer:1, explanation:"'Halt' is used to stop marching." },
+      { type:"tf", q:"Drill instruction improves unit discipline and cohesion.", answer:true, explanation:"Regular drill improves coordination and discipline." },
+      { type:"enum", q:"Name two drill formations (examples):", answers:["Column formation","Line formation","Circle formation","Flying formation"], count:2, explanation:"Common formations include column, line, file, wedge." },
+      { type:"mcq", q:"Ceremonial colors refer to:", options:["Musical notes","Unit flags and standards","Cooking recipes","Bell schedules"], answer:1, explanation:"'Colors' are flags and emblems used in ceremonies." },
+      { type:"id", q:"Short phrase for the exact spacing between soldiers in a formation: '____ interval'", answer:"File interval", explanation:"File interval or interval/reference spacing depending on manual." },
+      { type:"tf", q:"Eyes left is a command to turn and look left.", answer:true, explanation:"Eyes left requires turning head and eyes left." },
+      { type:"mcq", q:"The person who gives commands in parade is usually the:", options:["Drill instructor","Commander","Cook","Librarian"], answer:0, explanation:"The drill instructor or parade commander issues commands." },
+      { type:"tf", q:"Ceremonies can include honors, march-past, and flag raising.", answer:true, explanation:"Ceremonial duties commonly include honors and flag ceremonies." },
+      { type:"id", q:"What is the name of the musical band that accompanies parades (short)?", answer:"Band", explanation:"Military band provides music for drills and ceremonies." },
+      { type:"mcq", q:"During 'Present arms', soldiers perform what action?", options:["Stand quietly","Render a salute with weapon or hand","Sit down","Run"], answer:1, explanation:"'Present arms' is a salute honoring dignitaries or the flag." },
+      { type:"enum", q:"List two items commonly inspected during ceremony prep (examples):", answers:["Uniform","Footwear","Uniform color","Weather"], count:2, explanation:"Inspect uniform, boots, weapons, alignment etc." }
+    ]
+  },
+
+  /* 10. Personal Hygiene and Sanitation */
+  {
+    id: "hygiene",
+    title: "Personal Hygiene and Sanitation",
+    questions: [
+      { type:"mcq", q:"A basic hygiene recommendation in field conditions is to:", options:["Bathe once a month","Wash hands frequently","Share towels","Avoid water"], answer:1, explanation:"Handwashing is a primary preventive measure against disease." },
+      { type:"tf", q:"Boiling water for at least 15 minutes is a reliable method to make it potable in the field.", answer:true, explanation:"Boiling for several minutes kills most pathogens; slides recommended 15 minutes where applicable." },
+      { type:"mcq", q:"Proper disposal of human waste in camps should be:", options:["Left in the open","In designated latrines or pits","Buried under tents","Dumped into water sources"], answer:1, explanation:"Use latrines or designated pits away from water sources." },
+      { type:"id", q:"Term for measures to prevent spread of disease in living areas (short).", answer:"Sanitation", explanation:"Sanitation covers waste disposal, water safety, and hygiene practices." },
+      { type:"tf", q:"Sharing eating utensils is recommended to conserve resources.", answer:false, explanation:"Sharing utensils spreads disease and is discouraged." },
+      { type:"mcq", q:"An effective hand sanitizer must contain at least what percent alcohol (approx)?", options:["10%","40%","60%","90%"], answer:2, explanation:"Hand sanitizers should have at least ~60% alcohol to be effective." },
+      { type:"enum", q:"List two personal hygiene items cadets should maintain (examples):", answers:["Clean underwear","Nails trimmed","Dirty socks","Broken shoes"], count:2, explanation:"Maintain clean underclothes, trimmed nails, daily bathing." },
+      { type:"tf", q:"Food should be stored separately from chemicals or fuel.", answer:true, explanation:"Store food away from contaminants to prevent poisoning and contamination." },
+      { type:"mcq", q:"To prevent flies and insects, maintain:", options:["Open food","Proper food covers and waste management","Stagnant water","Messy areas"], answer:1, explanation:"Cover food and manage waste; remove breeding sites." },
+      { type:"id", q:"Name for removing dirt and microorganisms from skin using soap and water:", answer:"Washing", explanation:"Handwashing or washing with soap removes contaminants." },
+      { type:"mcq", q:"Liquid waste should be disposed of:", options:["Directly into drinking sources","In soakaway areas downhill from water sources","At random","Under tents"], answer:1, explanation:"Dispose liquid waste away from water sources and camps." },
+      { type:"tf", q:"Regular inspection of barracks for cleanliness is part of sanitation.", answer:true, explanation:"Inspections help maintain hygiene and prevent disease." },
+      { type:"mcq", q:"An immediate sign of poor hygiene in a living area is:", options:["Overcrowded shelves","Infestation of pests","Too much sunlight","Fresh air"], answer:1, explanation:"Pest infestation signals poor sanitation." },
+      { type:"id", q:"Short phrase for the process of making an area free from disease-causing organisms:", answer:"Disinfection", explanation:"Disinfection kills microbes on surfaces or objects." },
+      { type:"enum", q:"Give two measures to ensure safe drinking water (examples):", answers:["Boiling","Filtration","Adding soap","Exposing to sun without cover"], count:2, explanation:"Boiling and filtration (or chlorination) ensure safer drinking water." }
+    ]
+  }
+];
+/* ---------- BANK END ---------- */
+
+/* ========== App logic (same structure as earlier) ========== */
+
+const lessonListEl = document.getElementById('lesson-list');
+const quizArea = document.getElementById('quiz-area');
+const lessonTitleEl = document.querySelector('#lesson-title h2');
+const qnumEl = document.getElementById('qnum');
+const qtextEl = document.getElementById('question-text');
+const answersEl = document.getElementById('answers');
+const nextBtn = document.getElementById('next-btn');
+const showReviewBtn = document.getElementById('show-review');
+const backHome = document.getElementById('back-home');
+const reviewCard = document.getElementById('review-card');
+const reviewList = document.getElementById('review-list');
+const retryBtn = document.getElementById('retry');
+const scoreBadge = document.getElementById('score-badge');
+
+let state = {
+  lesson:null,
+  pool:[],
+  currentIndex:0,
+  selected:[],
+  numQs:15,
+  shuffleAnswers:true,
+  score:0
+};
+
+function makeLessonButtons(){
+  BANK.forEach(lesson=>{
+    const btn = document.createElement('button');
+    btn.className='lesson-btn';
+    btn.innerHTML = `<h3>${lesson.title}</h3><div class="small tags">Lesson: ${lesson.id}</div>`;
+    btn.onclick = ()=>startLesson(lesson.id);
+    lessonListEl.appendChild(btn);
+  });
+}
+makeLessonButtons();
+
+function startLesson(lessonId){
+  const lesson = BANK.find(l=>l.id===lessonId);
+  state.lesson = lesson;
+  state.numQs = parseInt(document.getElementById('numQs').value,10);
+  state.shuffleAnswers = document.getElementById('shuffleAnswers').checked;
+  // build randomized pool:
+  const src = [...lesson.questions];
+  shuffleArray(src);
+  // if fewer than requested, use whole pool:
+  state.pool = src.slice(0, Math.min(state.numQs, src.length));
+  state.currentIndex = 0; state.selected = []; state.score=0;
+  document.getElementById('lesson-list').classList.add('hidden');
+  quizArea.classList.remove('hidden');
+  reviewCard.classList.add('hidden');
+  renderQuestion();
+  lessonTitleEl.textContent = lesson.title;
+  scoreBadge.classList.add('hidden');
+}
+
+function renderQuestion(){
+  const q = state.pool[state.currentIndex];
+  qnumEl.textContent = `Question ${state.currentIndex+1} of ${state.pool.length}`;
+  qtextEl.textContent = q.q;
+  answersEl.innerHTML = '';
+  if(q.type==='mcq'){
+    let opts = q.options.map((o,i)=>({o,i}));
+    if(state.shuffleAnswers) shuffleArray(opts);
+    opts.forEach(({o,i})=>{
+      const b = document.createElement('button');
+      b.className='ans-btn';
+      b.textContent = o;
+      b.onclick = ()=>selectAnswer({type:'mcq', selectedIndex:i, chosenText:o, q});
+      answersEl.appendChild(b);
+    });
+  } else if(q.type==='tf'){
+    ['True','False'].forEach((label, idx)=>{
+      const val = label==='True';
+      const b = document.createElement('button');
+      b.className='ans-btn';
+      b.textContent = label;
+      b.onclick = ()=>selectAnswer({type:'tf', selectedVal:val, q});
+      answersEl.appendChild(b);
+    });
+  } else if(q.type==='id'){
+    const input = document.createElement('input');
+    input.type='text';
+    input.style.padding='10px'; input.style.borderRadius='8px'; input.style.width='100%';
+    input.placeholder='Type your answer (short phrase)';
+    const submit = document.createElement('button');
+    submit.className='ans-btn';
+    submit.textContent='Submit';
+    submit.onclick = ()=>selectAnswer({type:'id', text:input.value.trim(), q});
+    answersEl.appendChild(input);
+    answersEl.appendChild(submit);
+  } else if(q.type==='enum'){
+    const p = document.createElement('div');
+    p.textContent=`Provide ${q.count} items (separate by comma):`;
+    const input = document.createElement('input');
+    input.style.padding='10px'; input.style.borderRadius='8px'; input.style.width='100%';
+    input.placeholder='item1, item2, ...';
+    const submit = document.createElement('button');
+    submit.className='ans-btn';
+    submit.textContent='Submit';
+    submit.onclick = ()=>selectAnswer({type:'enum', text:input.value.trim(), q});
+    answersEl.appendChild(p); answersEl.appendChild(input); answersEl.appendChild(submit);
+  }
+}
+
+function selectAnswer(payload){
+  const q = payload.q;
+  let correct=false, details={};
+  if(payload.type==='mcq'){
+    correct = payload.selectedIndex === q.answer;
+    details = {chosen:payload.chosenText, correctIndex:q.answer, correctText:q.options[q.answer]};
+  } else if(payload.type==='tf'){
+    correct = payload.selectedVal === q.answer;
+    details = {chosen:payload.selectedVal, correct:q.answer};
+  } else if(payload.type==='id'){
+    correct = payload.text.toLowerCase() === q.answer.toLowerCase();
+    details = {chosen:payload.text, correct:q.answer};
+  } else if(payload.type==='enum'){
+    const user = payload.text.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+    const target = q.answers.map(a=>a.toLowerCase());
+    // count how many correct
+    const matched = user.filter(u => target.includes(u));
+    correct = matched.length >= Math.min(q.count, target.length);
+    details = {matched, user, target};
+  }
+  state.selected.push({q, correct, details});
+  if(correct) state.score++;
+  // If not last, move to next question automatically for fast flow
+  if(state.currentIndex < state.pool.length - 1){
+    state.currentIndex++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+}
+
+function showResults(){
+  qnumEl.textContent = 'Completed';
+  qtextEl.textContent = `You scored ${state.score} out of ${state.pool.length}`;
+  answersEl.innerHTML = '';
+  scoreBadge.textContent = `${state.score}/${state.pool.length}`;
+  scoreBadge.classList.remove('hidden');
+  reviewCard.classList.remove('hidden');
+  populateReview();
+}
+
+function populateReview(){
+  reviewList.innerHTML = '';
+  state.selected.forEach((s,i)=>{
+    const div = document.createElement('div');
+    div.className='review-q';
+    const title = document.createElement('div');
+    title.innerHTML = `<strong>Q${i+1}:</strong> ${s.q.q} <span style="margin-left:8px" class="small">${s.correct?'<strong style="color:green">Correct</strong>':'<strong style="color:crimson">Wrong</strong>'}</span>`;
+    const ans = document.createElement('div'); ans.className='meta';
+    if(s.q.type==='mcq') ans.textContent = `Answer: ${s.q.options[s.q.answer]}`;
+    else if(s.q.type==='tf') ans.textContent = `Answer: ${s.q.answer ? 'True' : 'False'}`;
+    else if(s.q.type==='id') ans.textContent = `Answer: ${s.q.answer}`;
+    else if(s.q.type==='enum') ans.textContent = `Possible answers: ${s.q.answers.join(', ')}`;
+    const exp = document.createElement('div'); exp.className='meta'; exp.style.marginTop='6px';
+    exp.textContent = s.q.explanation || '';
+    div.appendChild(title); div.appendChild(ans); div.appendChild(exp);
+    reviewList.appendChild(div);
+  });
+}
+
+/* Utility shuffle */
+function shuffleArray(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]] } }
+
+/* Event handlers */
+nextBtn.onclick = ()=>{ /* kept for compatibility - navigation auto */ };
+showReviewBtn.onclick = ()=>{ reviewCard.classList.toggle('hidden'); };
+backHome.onclick = ()=>{
+  document.getElementById('lesson-list').classList.remove('hidden');
+  quizArea.classList.add('hidden');
+};
+retryBtn.onclick = ()=>startLesson(state.lesson.id);
+
+</script>
+</body>
+</html>
